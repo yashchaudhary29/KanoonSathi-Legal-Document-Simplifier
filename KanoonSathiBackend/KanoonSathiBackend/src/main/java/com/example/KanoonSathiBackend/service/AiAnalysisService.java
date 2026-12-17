@@ -29,15 +29,12 @@ public class AiAnalysisService {
                 throw new RuntimeException("GEMINI API Key application.properties me nahi mili");
             }
 
-            // Bade document ko truncate karo, warna Gemini 400 dega
             String safeText = extractedText == null ? "" : extractedText;
             if (safeText.length() > 12000) {
                 safeText = safeText.substring(0, 12000);
             }
 
             String prompt = """
-                    Tum ek legal document helper ho. Niche diye gaye %s document ka simple Hindi mein analysis karo.
-                    Sirf valid JSON return karo (no markdown, no extra text) is format mein:
                     {
                       "summaryHindi": "max 450 chars simple Hindi summary",
                       "redFlags": "max 450 chars main red flags / risky points in Hindi",
@@ -68,7 +65,7 @@ public class AiAnalysisService {
                 analysis.setImportDates(LocalDate.now());
             }
         } catch (Exception e) {
-            e.printStackTrace(); // Debugging ke liye, production me log use karna
+            e.printStackTrace(); 
             analysis.setSummaryHindi("AI analysis generate karne mein dikkat aayi.");
             analysis.setRedFlags("Please document dobara check karein.");
             analysis.setImportDates(LocalDate.now());
@@ -78,7 +75,6 @@ public class AiAnalysisService {
     }
 
     private String callLlmApi(String prompt) {
-        // Model update: 2.5-flash abhi bhi chalta hai, naya model chahiye toh gemini-2.0-flash ya gemini-3-flash use karo
         String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
         Map<String, Object> body = Map.of(
@@ -95,17 +91,14 @@ public class AiAnalysisService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        // Nayi AQ. wali key ke liye header zaroori hai
         headers.set("x-goog-api-key", apiKey);
 
-        // FIX 1: Yahi pe error tha - HttpEntity> ki jagah HttpEntity<Map<String, Object>>
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
         try {
             JsonNode root = objectMapper.readTree(response.getBody());
 
-            // Agar API ne error bheja ho toh
             if (root.has("error")) {
                 throw new RuntimeException("Gemini Error: " + root.path("error").path("message").asText());
             }
@@ -119,10 +112,8 @@ public class AiAnalysisService {
                                  .path("content").path("parts").get(0)
                                  .path("text").asText("{}");
 
-            // Agar phir bhi ```json aa jaye toh saaf karo
             rawText = rawText.replaceAll("```json", "").replaceAll("```", "").trim();
 
-            // Agar AI ne aage-peeche extra text likh diya ho toh sirf { ... } wala part nikalo
             int start = rawText.indexOf("{");
             int end = rawText.lastIndexOf("}");
             if (start != -1 && end != -1 && end > start) {
