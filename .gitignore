@@ -1,0 +1,16 @@
+# Frontend
+frontend/node_modules/
+frontend/dist/
+.env
+.env.local
+
+# Backend (Spring Boot / Maven)
+backend/target/
+backend/.mvn/
+*.class
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

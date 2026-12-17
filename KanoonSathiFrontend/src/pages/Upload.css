@@ -1,0 +1,20 @@
+.upload-page{
+  min-height: 100vh;
+  background: #f8f9fa;
+  padding-bottom: 40px;
+}
+
+.upload-heading{
+  text-align: center;
+  margin-top: 30px;
+}
+
+.upload-heading h1{
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+
+.upload-heading p{
+  color: #666;
+  font-size: 15px;
+}

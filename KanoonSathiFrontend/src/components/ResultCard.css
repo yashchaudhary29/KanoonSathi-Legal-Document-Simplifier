@@ -1,0 +1,8 @@
+.result-card{
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+.result-card.good{ background: #e8f5e9; border: 1px solid #81c784; }
+.result-card.danger{ background: #ffebee; border: 1px solid #e57373; }
+.result-card.date{ background: #fff3e0; border: 1px solid #ffb74d; }
